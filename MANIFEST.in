@@ -1,0 +1,9 @@
+include LICENSE README.md pyproject.toml
+exclude logo.gif
+prune fonts
+prune build
+prune dist
+prune .git
+prune .venv
+prune .venv-*
+global-exclude __pycache__ *.py[cod] .DS_Store

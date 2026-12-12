@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "snipes-3d"
+dynamic = ["version"]
+description = "Maze action game"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Will Breaden Madden", email = "wbm@protonmail.ch"},
+]
+keywords = ["game", "maze", "3d", "braille", "terminal", "pygame", "vispy"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console :: Curses",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Games/Entertainment :: Arcade",
+]
+dependencies = [
+    "docopt>=0.6.2",
+    "numpy>=1.23",
+    "pygame>=2.6.1",
+    "yutu[qt]>=2026.12.11.2234",
+]
+
+[project.optional-dependencies]
+dev = [
+    "build>=1.2.2",
+    "twine>=6.1",
+]
+
+[project.scripts]
+snipes-3d = "snipes_3d.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/wdbm/Snipes-3D"
+Repository = "https://github.com/wdbm/Snipes-3D.git"
+Issues = "https://github.com/wdbm/Snipes-3D/issues"
+Documentation = "https://github.com/wdbm/Snipes-3D/blob/main/README.md"
+
+[tool.setuptools]
+packages = ["snipes_3d"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "snipes_3d.__version__"}
