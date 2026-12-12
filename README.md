@@ -29,4 +29,4 @@ kitty snipes-3d --backend=tty
 
 ## References
 
-Ideas of the [Lest](https://github.com/needlestack/lest-c64) game by Jonathan Field some elements of the game, while no Lest code was used. Snipes-3D uses the separate [yutu library](https://github.com/wdbm/yutu) for rendering and input and Snipes-3D, specifically any elements not original to the 1982 Snipes game, is distributed under [GPL-3.0-or-later](https://github.com/wdbm/Snipes-3D/blob/main/LICENSE).
+Ideas of the [Lest](https://github.com/needlestack/lest-c64) game by Jonathan Field informed emulation of some elements of the game, while no Lest code was used. Snipes-3D uses the separate [yutu library](https://github.com/wdbm/yutu) for rendering and input and Snipes-3D, specifically any elements not original to the 1982 Snipes game, is distributed under [GPL-3.0-or-later](https://github.com/wdbm/Snipes-3D/blob/main/LICENSE).
