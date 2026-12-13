@@ -34,12 +34,13 @@
 ################################################################################
 
 Usage:
-    snipes-3d [--backend=<backend>] [--window-size=<size>] [--resolution=<size>] [--seed=<seed>] [--difficulty=<level>] [--no-ghosts] [--fps=<fps>] [--mute] [--sound-style=<style>] [--shooting-sound] [--monochrome] [--no-depth-test]
-    snipes-3d --headless [--seed=<seed>] [--difficulty=<level>] [--no-ghosts] [--frames=<count>] [--monochrome] [--no-depth-test]
+    snipes-3d [--backend=<backend>] [--demo] [--window-size=<size>] [--resolution=<size>] [--seed=<seed>] [--difficulty=<level>] [--no-ghosts] [--fps=<fps>] [--mute] [--sound-style=<style>] [--shooting-sound] [--monochrome] [--no-depth-test]
+    snipes-3d --headless [--demo] [--seed=<seed>] [--difficulty=<level>] [--no-ghosts] [--frames=<count>] [--monochrome] [--no-depth-test]
     snipes-3d (-h | --help)
     snipes-3d --version
 
 Options:
+    --demo                Play automatically, starting another maze after each result.
     --backend=<backend>    Display: tty, pygame or vispy [default: vispy].
     --window-size=<size>   Graphical window WIDTHxHEIGHT, 480x360–3840x2160 (default: 960x720).
     --resolution=<size>    Graphical scene WIDTHxHEIGHT, 64x48–1920x1080 (default: 320x188).
@@ -79,7 +80,8 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 
 
 def run_headless(seed: int, frame_count: int, colour_enabled: bool, difficulty: str = "normal",
-                 depth_test_enabled: bool = True, ghosts_enabled: bool | None = None) -> dict:
+                 depth_test_enabled: bool = True, ghosts_enabled: bool | None = None,
+                 demo_enabled: bool = False) -> dict:
     """
     Exercise movement, simulation and yutu rasterisation without display devices.
     """
@@ -87,17 +89,29 @@ def run_headless(seed: int, frame_count: int, colour_enabled: bool, difficulty: 
     from .world import Game, cast_ray
 
     game, renderer = Game(seed, difficulty=difficulty, ghosts_enabled=ghosts_enabled), Raycaster(depth_test_enabled=depth_test_enabled)
+    demo = None
+    if demo_enabled:
+        from .controller import MOVE_SPEED, TURN_SPEED
+        from .demo import DemoController
+
+        demo = DemoController(MOVE_SPEED, TURN_SPEED)
     started = time.perf_counter()
     for frame in range(frame_count):
-        obstacle = cast_ray(game.walls, game.x, game.y, math.cos(game.angle), math.sin(game.angle))
-        if obstacle.distance < 0.75:
-            game.turn(0.15)
+        if demo is not None:
+            for _ in range(2):
+                game.update(1 / 60)
+                if demo.advance(game, 1 / 60):
+                    game = Game(game.seed + 1, difficulty=difficulty, ghosts_enabled=ghosts_enabled)
         else:
-            game.move(0.035)
-        if frame % 10 == 0:
-            game.fire()
-        game.update(1 / 60)
-        game.update(1 / 60)
+            obstacle = cast_ray(game.walls, game.x, game.y, math.cos(game.angle), math.sin(game.angle))
+            if obstacle.distance < 0.75:
+                game.turn(0.15)
+            else:
+                game.move(0.035)
+            if frame % 10 == 0:
+                game.fire()
+            game.update(1 / 60)
+            game.update(1 / 60)
         game.events.clear()
         renderer.render(game, colour_enabled=colour_enabled)
         renderer.canvas.mark_presented()
@@ -141,7 +155,8 @@ def main() -> int:
     ghosts_enabled = False if options["--no-ghosts"] else None
     if options["--headless"]:
         print(json.dumps(run_headless(seed, frame_count, not options["--monochrome"], difficulty,
-                                      not options["--no-depth-test"], ghosts_enabled), sort_keys=True))
+                                      not options["--no-depth-test"], ghosts_enabled,
+                                      demo_enabled=options["--demo"]), sort_keys=True))
         return 0
     if backend == "tty" and (not sys.stdin.isatty() or not sys.stdout.isatty()):
         print("Interactive play requires a terminal. Use --headless for a device-free quick test.", file=sys.stderr)
@@ -156,7 +171,8 @@ def main() -> int:
 
     game = game_type(seed, frame_rate, not options["--monochrome"], not options["--mute"], difficulty=difficulty,
                         depth_test_enabled=not options["--no-depth-test"], sound_style=options["--sound-style"],
-                        shooting_sound_enabled=options["--shooting-sound"], ghosts_enabled=ghosts_enabled, **backend_options)
+                        shooting_sound_enabled=options["--shooting-sound"], ghosts_enabled=ghosts_enabled,
+                        demo_enabled=options["--demo"], **backend_options)
     try:
         game.run()
     except (RuntimeError, ImportError) as error:

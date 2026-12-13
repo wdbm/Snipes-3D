@@ -16,7 +16,7 @@ sudo apt install kitty
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install snipes-3d
-snipes-3d --version
+snipes-3d
 ```
 
 Snipes-3D can be launched using explicit backends in ways like the following:
@@ -25,6 +25,12 @@ Snipes-3D can be launched using explicit backends in ways like the following:
 snipes-3d --backend=pygame
 snipes-3d --backend=vispy
 kitty snipes-3d --backend=tty
+```
+
+There is also an autoplay demo mode:
+
+```Bash
+snipes-3d --demo
 ```
 
 ## References

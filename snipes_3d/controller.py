@@ -6,6 +6,7 @@ import math
 
 from yutu.timing import FixedStepClock
 
+from .demo import DemoController
 from .game_settings import new_seed, skill_difficulty, validate_frame_rate
 from .hud import (DEFAULT_STATUS_TEXT, DEFEAT_MESSAGE, GAME_TITLE, MAP_STATUS_TEXT,
                  REPLAY_QUESTION, VICTORY_MESSAGE)
@@ -57,7 +58,7 @@ class GameController:
     def __init__(self, seed: int, frame_rate: int = 30, colour_enabled: bool = True,
                  sound_enabled: bool = True, difficulty: str = "normal", depth_test_enabled: bool = True,
                  sound_style: str = "original", shooting_sound_enabled: bool = False,
-                 ghosts_enabled: bool | None = None):
+                 ghosts_enabled: bool | None = None, demo_enabled: bool = False):
         validate_frame_rate(frame_rate)
         self.ghosts_override = ghosts_enabled
         self.game = Game(seed, difficulty=difficulty, ghosts_enabled=ghosts_enabled)
@@ -67,7 +68,8 @@ class GameController:
         self.colour_enabled = colour_enabled
         self.sound = SoundBank(sound_enabled, style=sound_style, shooting_enabled=shooting_sound_enabled)
         self.map_enabled = False
-        self.overlay = "intro"
+        self.demo = DemoController(MOVE_SPEED, TURN_SPEED) if demo_enabled else None
+        self.overlay = None if demo_enabled else "intro"
         self.skill_input = ""
         self.skill_error = ""
         self._dialogue_return_overlay: str | None = None
@@ -93,7 +95,11 @@ class GameController:
         if view_available and self.overlay is None:
             for _ in range(self.clock.advance(elapsed_seconds)):
                 self.game.update(self.clock.step_seconds)
-                self._held_input(self.clock.step_seconds)
+                if self.demo is not None:
+                    if self.demo.advance(self.game, self.clock.step_seconds):
+                        self._restart(self.game.seed + 1)
+                else:
+                    self._held_input(self.clock.step_seconds)
         else:
             self.clock.accumulated_seconds = 0
             self._clear_controls()
@@ -242,7 +248,7 @@ class GameController:
             self._restart(new_seed(self.game.seed))
         elif key == "n":
             self._open_dialogue("confirm_maze", self.overlay)
-        elif self.overlay is None and view_available:
+        elif self.overlay is None and view_available and self.demo is None:
             if continuous:
                 self._pressed_controls.add(key)
                 if key == "space":
